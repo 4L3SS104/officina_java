@@ -7,6 +7,7 @@ import officina.database.persistence.entity.Repair;
 import officina.database.service.AddRepairService;
 import officina.database.service.AddRepairService.AddRepairResult;
 import officina.database.service.RepairService;
+import officina.database.service.RepairService.UpdateStatusResult;
 
 import java.util.List;
 
@@ -50,6 +51,29 @@ public class RepairResource {
         return Response.status(Response.Status.CREATED).entity(result).build();
     }
 
+    @PUT
+    @Path("/{licensePlate}/status")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response updateStatus(
+            @PathParam("licensePlate") String licensePlate,
+            UpdateStatusRequest request
+    ) {
+        if (request == null) {
+            return Response.status(Response.Status.BAD_REQUEST).entity(UpdateStatusResult.error("Body is required.")).build();
+        }
+
+        UpdateStatusResult result = repairService.updateStatus(licensePlate, request.status());
+
+        if (!result.ok()) {
+            return Response.status(Response.Status.BAD_REQUEST).entity(result).build();
+        }
+        return Response.ok(result).build();
+    }
+
     public record AddRepairRequest(String licensePlate, String firstName, String lastName, String phone) {
+    }
+
+    public record UpdateStatusRequest(String status) {
     }
 }
