@@ -9,6 +9,7 @@ import officina.database.service.AddRepairService.AddRepairResult;
 import officina.database.service.RepairService;
 import officina.database.service.RepairService.UpdateStatusResult;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Path("/repairs")
@@ -27,6 +28,14 @@ public class RepairResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response showPresent() {
         List<Repair> repairs = repairService.findPresent();
+        return Response.ok(repairs).build();
+    }
+
+    @GET
+    @Path("/day/{day}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response showByDay(@PathParam("day") LocalDate day) {
+        List<Repair> repairs = repairService.findByDay(day);
         return Response.ok(repairs).build();
     }
 
