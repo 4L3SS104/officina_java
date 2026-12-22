@@ -47,6 +47,10 @@ mvnw.cmd quarkus:dev
 
 L'applicazione parte su `http://localhost:8080`. All'avvio controlla che le tabelle del database corrispondano alle classi Java: se il database non è stato creato correttamente si ferma con un errore.
 
+## Pagina web
+
+Oltre alle API c'è una pagina molto semplice, all'indirizzo `http://localhost:8080/home`, per usare l'applicazione dal browser: elenco dei veicoli presenti con il cambio di stato, registrazione di un nuovo veicolo, storico per targa, veicoli presenti in un giorno e download dell'Excel.
+
 ## Stati di lavorazione
 
 Un veicolo passa da questi stati, sempre in quest'ordine e senza saltarne nessuno:
@@ -153,5 +157,7 @@ officina/src/main/java/officina/database/
 │   ├── entity        classi Owner, Vehicle, Repair (le tabelle)
 │   └── repository    query al database
 ├── service           regole dell'officina e creazione del file Excel
-└── web               API REST
+└── web               API REST e pagina web
+
+officina/src/main/resources/templates/home.qute.html   pagina web
 ```

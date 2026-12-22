@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Officina</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #222;
+            margin: 0;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            background-color: #2c3e50;
+            color: #fff;
+            margin: 0 -20px 20px;
+            padding: 15px 20px;
+        }
+
+        h2 {
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background-color: #fff;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 6px 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #e0e0e0;
+        }
+
+        label {
+            display: inline-block;
+            width: 80px;
+        }
+
+        input, select {
+            padding: 4px;
+            margin: 3px 0;
+        }
+
+        button {
+            background-color: #2c3e50;
+            color: #fff;
+            border: none;
+            padding: 5px 12px;
+            cursor: pointer;
+        }
+
+        button[type="reset"] {
+            background-color: #888;
+        }
+
+        a {
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        #error {
+            background-color: #fdecea;
+            border: 1px solid #e74c3c;
+            color: #c0392b;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Officina</h1>
+
+    {#if errorMessage}
+        <p id="error">{errorMessage}</p>
+    {/if}
+
+    <h2>Veicoli presenti</h2>
+    <a href="/export">Scarica Excel dei veicoli presenti oggi</a>
+    <table>
+        <tr>
+            <th>targa</th>
+            <th>proprietario</th>
+            <th>telefono</th>
+            <th>stato</th>
+            <th>arrivo</th>
+            <th>inizio lavorazione</th>
+            <th>fine lavorazione</th>
+            <th>cambia stato</th>
+        </tr>
+        {#for repair in present}
+            <tr>
+                <td>{repair.vehicle.licensePlate}</td>
+                <td>{repair.vehicle.owner.firstName} {repair.vehicle.owner.lastName}</td>
+                <td>{repair.vehicle.owner.phone}</td>
+                <td>{repair.status}</td>
+                <td>{repair.arrivedAt}</td>
+                <td>{repair.workStartedAt ?: ''}</td>
+                <td>{repair.workEndedAt ?: ''}</td>
+                <td>
+                    <form action="/home/status" method="post">
+                        <input type="hidden" name="licensePlate" value="{repair.vehicle.licensePlate}">
+                        <select name="status" required>
+                            <option value="accepted">accepted</option>
+                            <option value="inspected">inspected</option>
+                            <option value="in_progress">in_progress</option>
+                            <option value="ready">ready</option>
+                            <option value="picked_up">picked_up</option>
+                        </select>
+                        <button type="submit">Cambia</button>
+                    </form>
+                </td>
+            </tr>
+        {/for}
+    </table>
+
+    <h2>Nuovo veicolo</h2>
+    <form action="/home/add" method="post">
+        <label for="licensePlate">Targa</label>
+        <input type="text" name="licensePlate" id="licensePlate" placeholder="Targa" required>
+        <br>
+        <label for="firstName">Nome</label>
+        <input type="text" name="firstName" id="firstName" placeholder="Nome" required>
+        <br>
+        <label for="lastName">Cognome</label>
+        <input type="text" name="lastName" id="lastName" placeholder="Cognome" required>
+        <br>
+        <label for="phone">Telefono</label>
+        <input type="text" name="phone" id="phone" placeholder="Telefono" required>
+        <br>
+        <button type="submit">Registra</button>
+        <button type="reset">Cancella</button>
+    </form>
+
+    <h2>Storico di un veicolo</h2>
+    <form action="/home" method="get">
+        <label for="history">Targa</label>
+        <input type="text" name="licensePlate" id="history" placeholder="Targa" required>
+        <button type="submit">Cerca</button>
+    </form>
+    {#if history}
+        <table>
+            <tr>
+                <th>targa</th>
+                <th>proprietario</th>
+                <th>stato</th>
+                <th>arrivo</th>
+                <th>inizio lavorazione</th>
+                <th>fine lavorazione</th>
+                <th>ritiro</th>
+            </tr>
+            {#for repair in history}
+                <tr>
+                    <td>{repair.vehicle.licensePlate}</td>
+                    <td>{repair.vehicle.owner.firstName} {repair.vehicle.owner.lastName}</td>
+                    <td>{repair.status}</td>
+                    <td>{repair.arrivedAt}</td>
+                    <td>{repair.workStartedAt ?: ''}</td>
+                    <td>{repair.workEndedAt ?: ''}</td>
+                    <td>{repair.pickedUpAt ?: ''}</td>
+                </tr>
+            {/for}
+        </table>
+    {/if}
+
+    <h2>Veicoli presenti in un giorno</h2>
+    <form action="/home" method="get">
+        <label for="day">Giorno</label>
+        <input type="date" name="day" id="day" required>
+        <button type="submit">Cerca</button>
+    </form>
+    {#if byDay}
+        <table>
+            <tr>
+                <th>targa</th>
+                <th>proprietario</th>
+                <th>stato</th>
+                <th>arrivo</th>
+                <th>ritiro</th>
+            </tr>
+            {#for repair in byDay}
+                <tr>
+                    <td>{repair.vehicle.licensePlate}</td>
+                    <td>{repair.vehicle.owner.firstName} {repair.vehicle.owner.lastName}</td>
+                    <td>{repair.status}</td>
+                    <td>{repair.arrivedAt}</td>
+                    <td>{repair.pickedUpAt ?: ''}</td>
+                </tr>
+            {/for}
+        </table>
+    {/if}
+</main>
+</body>
+</html>
