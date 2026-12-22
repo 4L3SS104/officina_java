@@ -30,6 +30,14 @@ public class RepairResource {
         return Response.ok(repairs).build();
     }
 
+    @GET
+    @Path("/{licensePlate}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response showHistory(@PathParam("licensePlate") String licensePlate) {
+        List<Repair> repairs = repairService.findByLicensePlate(licensePlate);
+        return Response.ok(repairs).build();
+    }
+
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
